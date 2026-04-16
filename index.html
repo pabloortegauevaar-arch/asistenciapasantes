@@ -2,24 +2,38 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Sistema Básico Pasantes</title>
+  <title>Sistema Pasantes (Admin + Vista)</title>
   <style>
     body { font-family: Arial; background:#f4f4f4; text-align:center; }
-    .container { background:white; padding:20px; margin:20px auto; width:300px; border-radius:10px; }
-    input, button { margin:10px; padding:10px; width:90%; }
+    .container { background:white; padding:20px; margin:20px auto; width:320px; border-radius:10px; }
+    input, button { margin:8px; padding:8px; width:90%; }
+    ul { text-align:left; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h2>Horario</h2>
-  <p>Lunes a Viernes</p>
-  <p>9:30 AM - 12:30 PM</p>
-  <p>3:00 PM - 6:00 PM</p>
+  <h2>👨‍⚖️ Panel Administrador</h2>
+
+  <h3>Asignar Pasante</h3>
+  <input type="text" id="adminNombre" placeholder="Nombre pasante">
+  <input type="text" id="adminHorario" placeholder="Horario (ej: 9:30-12:30)">
+  <button onclick="agregarPasante()">Agregar</button>
+
+  <h3>Asignar Juicio del Día</h3>
+  <input type="text" id="adminJuicio" placeholder="Número de juicio">
+  <button onclick="guardarJuicio()">Guardar Juicio</button>
+
+  <p id="adminMsg"></p>
 </div>
 
 <div class="container">
-  <h2>Registrar Asistencia</h2>
+  <h2>📅 Horario Pasantes</h2>
+  <ul id="horarios"></ul>
+</div>
+
+<div class="container">
+  <h2>✅ Registrar Asistencia</h2>
   <input type="text" id="nombre" placeholder="Tu nombre">
   <input type="text" id="juicio" placeholder="Número de juicio">
   <button onclick="registrar()">Registrar</button>
@@ -27,19 +41,50 @@
 </div>
 
 <div class="container">
-  <h2>Asistencias Registradas</h2>
+  <h2>📋 Asistencias</h2>
   <ul id="lista"></ul>
 </div>
 
 <script>
-  const juicioDelDia = "12345"; // puedes cambiarlo manualmente
+  let pasantes = JSON.parse(localStorage.getItem('pasantes')) || [];
+  let juicioDelDia = localStorage.getItem('juicio') || "12345";
+
+  function renderHorarios(){
+    const lista = document.getElementById('horarios');
+    lista.innerHTML = "";
+
+    pasantes.forEach(p => {
+      const li = document.createElement('li');
+      li.textContent = p.nombre + " - " + p.horario;
+      lista.appendChild(li);
+    });
+  }
+
+  function agregarPasante(){
+    const nombre = document.getElementById('adminNombre').value;
+    const horario = document.getElementById('adminHorario').value;
+
+    pasantes.push({nombre, horario});
+    localStorage.setItem('pasantes', JSON.stringify(pasantes));
+
+    document.getElementById('adminMsg').innerText = "Pasante agregado";
+    renderHorarios();
+  }
+
+  function guardarJuicio(){
+    const juicio = document.getElementById('adminJuicio').value;
+    localStorage.setItem('juicio', juicio);
+    juicioDelDia = juicio;
+
+    document.getElementById('adminMsg').innerText = "Juicio guardado";
+  }
 
   function registrar(){
     const nombre = document.getElementById('nombre').value;
     const juicio = document.getElementById('juicio').value;
 
     if(juicio !== juicioDelDia){
-      document.getElementById('msg').innerText = "Número de juicio incorrecto";
+      document.getElementById('msg').innerText = "Número incorrecto";
       return;
     }
 
@@ -52,7 +97,10 @@
 
     document.getElementById('msg').innerText = "Asistencia registrada";
   }
+
+  renderHorarios();
 </script>
 
 </body>
 </html>
+
